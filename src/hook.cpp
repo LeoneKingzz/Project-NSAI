@@ -1,5 +1,8 @@
 #include "hook.h"
 
+#undef min
+#undef max
+
 namespace hooks
 {
 	void OnMeleeHitHook::Set_iFrames(RE::Actor* actor)
@@ -502,7 +505,8 @@ namespace hooks
 				break;
 
 			case RE::ACTOR_COMBAT_STATE::kNone:
-
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+				OnMeleeHitHook::GetSingleton()->UpdateStanceBuffs(a_actor, "Neutral");
 
 				break;
 
@@ -623,105 +627,49 @@ namespace hooks
 		pos = targetPoint->world.translate;
 	}
 
-	bool OnMeleeHitHook::PredictAimProjectile(RE::NiPoint3 a_projectilePos, RE::NiPoint3 a_targetPosition, RE::NiPoint3 a_targetVelocity, float a_gravity, RE::NiPoint3 &a_projectileVelocity)
+	float OnMeleeHitHook::get_group_threatRatio(RE::Actor *protagonist, RE::Actor *combat_target)
 	{
-		// http://ringofblades.com/Blades/Code/PredictiveAim.cs
+		float result = 0.0f;
+		float MyTeam_total_threat = 0.0f;
+		float EnemyTeam_total_threat = 0.0f;
 
-		float projectileSpeedSquared = a_projectileVelocity.SqrLength();
-		float projectileSpeed = std::sqrtf(projectileSpeedSquared);
-
-		if (projectileSpeed <= 0.f || a_projectilePos == a_targetPosition)
+		if (const auto combatGroup = protagonist->GetCombatGroup())
 		{
-			return false;
-		}
-
-		float targetSpeedSquared = a_targetVelocity.SqrLength();
-		float targetSpeed = std::sqrtf(targetSpeedSquared);
-		RE::NiPoint3 targetToProjectile = a_projectilePos - a_targetPosition;
-		float distanceSquared = targetToProjectile.SqrLength();
-		float distance = std::sqrtf(distanceSquared);
-		RE::NiPoint3 direction = targetToProjectile;
-		direction.Unitize();
-		RE::NiPoint3 targetVelocityDirection = a_targetVelocity;
-		targetVelocityDirection.Unitize();
-
-		float cosTheta = (targetSpeedSquared > 0) ? direction.Dot(targetVelocityDirection) : 1.0f;
-
-		bool bValidSolutionFound = true;
-		float t;
-
-		if (ApproximatelyEqual(projectileSpeedSquared, targetSpeedSquared))
-		{
-			// We want to avoid div/0 that can result from target and projectile traveling at the same speed
-			// We know that cos(theta) of zero or less means there is no solution, since that would mean B goes backwards or leads to div/0 (infinity)
-			if (cosTheta > 0)
+			for (auto &memberData : combatGroup->members)
 			{
-				t = 0.5f * distance / (targetSpeed * cosTheta);
-			}
-			else
-			{
-				bValidSolutionFound = false;
-				t = 1;
-			}
-		}
-		else
-		{
-			float a = projectileSpeedSquared - targetSpeedSquared;
-			float b = 2.0f * distance * targetSpeed * cosTheta;
-			float c = -distanceSquared;
-			float discriminant = b * b - 4.0f * a * c;
-
-			if (discriminant < 0)
-			{
-				// NaN
-				bValidSolutionFound = false;
-				t = 1;
-			}
-			else
-			{
-				// a will never be zero
-				float uglyNumber = sqrtf(discriminant);
-				float t0 = 0.5f * (-b + uglyNumber) / a;
-				float t1 = 0.5f * (-b - uglyNumber) / a;
-
-				// Assign the lowest positive time to t to aim at the earliest hit
-				t = min(t0, t1);
-				if (t < FLT_EPSILON)
+				if (auto ally = memberData.memberHandle.get(); ally)
 				{
-					t = max(t0, t1);
+					if (auto value = memberData.threatValue; value)
+					{
+						MyTeam_total_threat += value;
+					}
 				}
-
-				if (t < FLT_EPSILON)
-				{
-					// Time can't flow backwards when it comes to aiming.
-					// No real solution was found, take a wild shot at the target's future location
-					bValidSolutionFound = false;
-					t = 1;
-				}
+				continue;
 			}
 		}
 
-		a_projectileVelocity = a_targetVelocity + (-targetToProjectile / t);
-
-		if (!bValidSolutionFound)
+		if (const auto combatGroup = combat_target->GetCombatGroup())
 		{
-			a_projectileVelocity.Unitize();
-			a_projectileVelocity *= projectileSpeed;
+			for (auto &memberData : combatGroup->members)
+			{
+				if (auto ally = memberData.memberHandle.get(); ally)
+				{
+					if (auto value = memberData.threatValue; value)
+					{
+						EnemyTeam_total_threat += value;
+					}
+				}
+				continue;
+			}
 		}
 
-		if (!ApproximatelyEqual(a_gravity, 0.f))
+		if (MyTeam_total_threat > 0 && EnemyTeam_total_threat > 0)
 		{
-			float netFallDistance = (a_projectileVelocity * t).z;
-			float gravityCompensationSpeed = (netFallDistance + 0.5f * a_gravity * t * t) / t;
-			a_projectileVelocity.z = gravityCompensationSpeed;
+			result = MyTeam_total_threat / EnemyTeam_total_threat;
 		}
 
-		return bValidSolutionFound;
+		return result;
 	}
-
-
-
-
 
 	float OnMeleeHitHook::get_personal_survivalRatio(RE::Actor *protagonist, RE::Actor *combat_target)
 	{
@@ -826,6 +774,7 @@ namespace hooks
 
 		return result;
 	}
+
 	float OnMeleeHitHook::confidence_threshold(RE::Actor *a_actor, int confidence, bool inverse)
 	{
 		float result = 0.0f;
@@ -940,7 +889,7 @@ namespace hooks
 		auto* eventSourceHolder = RE::ScriptEventSourceHolder::GetSingleton();
 		// eventSourceHolder->AddEventSink<RE::TESSwitchRaceCompleteEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESEquipEvent>(eventSink);
-		//eventSourceHolder->AddEventSink<RE::TESCombatEvent>(eventSink);
+		eventSourceHolder->AddEventSink<RE::TESCombatEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESActorLocationChangeEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESSpellCastEvent>(eventSink);
 		//eventSourceHolder->AddEventSink<RE::TESDeathEvent>(eventSink);
@@ -1271,25 +1220,219 @@ namespace hooks
 		}
 	}
 
+	float OnMeleeHitHook::get_offence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target)
+	{
+		float score = 0.0f;
+
+		if (a_actor->GetActorRuntimeData().combatController)
+		{
+			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
+			if (style)
+			{
+				if (combat_threat_value > 0 && style->generalData.offensiveMult > 0)
+				{
+					score += (style->generalData.offensiveMult) / (1 / combat_threat_value);
+					if (!IsMeleeOnly(target))
+					{
+						score += style->generalData.offensiveMult;
+					}
+				}
+			}
+		}
+
+		return score;
+	}
+
+	float OnMeleeHitHook::get_defence_chance(RE::Actor *protagonist, float combat_threat_value, RE::Actor *target)
+	{
+		float score = 0.0f;
+
+		if (protagonist->GetActorRuntimeData().combatController)
+		{
+			RE::TESCombatStyle *style = protagonist->GetActorRuntimeData().combatController->combatStyle;
+			if (style)
+			{
+				if (combat_threat_value > 0 && style->generalData.defensiveMult > 0)
+				{
+					score += style->generalData.defensiveMult / combat_threat_value;
+
+					if (IsMeleeOnly(target))
+					{
+						score += style->closeRangeData.circleMult;
+						score += style->closeRangeData.fallbackMult;
+					}
+				}
+			}
+		}
+		// score += protagonist->AsActorValueOwner()->GetActorValue(RE::ActorValue::kBlock) / 100.0f;
+
+		return score;
+	}
+
+	void OnMeleeHitHook::UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id)
+	{
+		switch (hash(e_id.c_str(), e_id.size()))
+		{
+		case "High"_h:
+			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			break;
+
+		case "Mid"_h:
+			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			break;
+
+		case "Low"_h:
+			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
+			break;
+
+		case "Neutral"_h:
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			break;
+		}
+	}
+
+	RE::Actor *OnMeleeHitHook::GetCombatTarget(RE::Actor *a_actor)
+	{
+		if (auto t_handle = a_actor->GetActorRuntimeData().currentCombatTarget; t_handle)
+		{
+			if (auto t_ptr = t_handle.get(); t_ptr)
+			{
+				return t_ptr.get();
+			}
+		}
+
+		return nullptr;
+	}
+
 	void OnMeleeHitHook::Update(RE::Actor* a_actor, [[maybe_unused]] float a_delta)
 	{
-		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded() && a_actor->IsInCombat()){
+		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded()){
 
-			// GetSingleton()->Process_Updates(a_actor, std::chrono::steady_clock::now());
+			if(a_actor->IsInCombat()){
 
-			if (auto combatcontrol = a_actor->GetActorRuntimeData().combatController; combatcontrol)
-			{
-				if (getrace_IsWerebeast(a_actor))
+				if (const auto CTarget = GetCombatTarget(a_actor); CTarget)
 				{
-					Mod_CombatInventory_Claws(a_actor, combatcontrol);
-				}
-				else if (GetBoolVariable(a_actor, "bRBL_IsModdedClaws"))
-				{
-					Mod_CombatInventory_Claws_Reset(a_actor, combatcontrol);
+					const auto personal_threat = get_personal_threatRatio(a_actor, CTarget);
+					const auto group_threat = get_group_threatRatio(a_actor, CTarget);
+					const auto personal_survival = get_personal_survivalRatio(a_actor, CTarget);
+
+					if (personal_threat > 0 && group_threat > 0 && personal_survival > 0)
+					{
+						if (!a_actor->IsAttacking() && !a_actor->HasKeywordString("NSAI_StanceExclude_All"))
+						{
+							auto tactic = std::min({personal_threat, group_threat, personal_survival});
+
+							if (tactic == personal_threat)
+							{
+								const auto offence_tendency = get_offence_chance(a_actor, personal_threat, CTarget);
+								const auto defence_tendency = get_defence_chance(a_actor, personal_threat, CTarget);
+								auto decision = std::max(offence_tendency, defence_tendency);
+
+								if (decision == offence_tendency)
+								{
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_High"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
+										UpdateStanceBuffs(a_actor, "High");
+									}
+									else
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Neutral");
+									}
+								}
+								else
+								{
+
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Mid"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
+										UpdateStanceBuffs(a_actor, "Mid");
+									}
+									else if (!a_actor->HasKeywordString("NSAI_StanceExclude_Low"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
+										UpdateStanceBuffs(a_actor, "Low");
+									}
+									else
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Neutral");
+									}
+								}
+							}
+							else if (tactic == group_threat)
+							{
+								const auto offence_tendency = get_offence_chance(a_actor, group_threat, CTarget);
+								const auto defence_tendency = get_defence_chance(a_actor, group_threat, CTarget);
+								auto decision = std::max(offence_tendency, defence_tendency);
+
+								if (decision == offence_tendency)
+								{
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_High"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
+										UpdateStanceBuffs(a_actor, "High");
+									}
+									else
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Neutral");
+									}
+								}
+								else
+								{
+									a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+									UpdateStanceBuffs(a_actor, "Neutral");
+								}
+							}
+							else if (tactic == personal_survival)
+							{
+								const auto offence_tendency = get_offence_chance(a_actor, personal_survival, CTarget);
+								const auto defence_tendency = get_defence_chance(a_actor, personal_survival, CTarget);
+								auto decision = std::max(offence_tendency, defence_tendency);
+
+								if (decision == offence_tendency)
+								{
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Mid"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
+										UpdateStanceBuffs(a_actor, "Mid");
+									}
+									else
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Neutral");
+									}
+								}
+								else
+								{
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Low"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
+										UpdateStanceBuffs(a_actor, "Low");
+									}
+									else
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Neutral");
+									}
+								}
+							}
+						}
+					}
 				}
 			}
 
-			// RE::TESActionData a_data;
+			
 		}
 	}
 

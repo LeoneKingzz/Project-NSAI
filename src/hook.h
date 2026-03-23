@@ -182,10 +182,14 @@ namespace hooks
 		void UnequipAll(RE::Actor* a_actor);
 		void Re_EquipAll(RE::Actor *a_actor);
 		RE::BGSAttackData *get_attackData(RE::Actor *a);
-
+		float get_offence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
+		float get_defence_chance(RE::Actor *protagonist, float combat_threat_value, RE::Actor *target);
+		void UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id);
+		RE::Actor *GetCombatTarget(RE::Actor *a_actor);
 		float confidence_threshold(RE::Actor *a_actor, int confidence, bool inverse = false);
 		float get_personal_threatRatio(RE::Actor *protagonist, RE::Actor *combat_target);
 		float get_personal_survivalRatio(RE::Actor *protagonist, RE::Actor *combat_target);
+		float get_group_threatRatio(RE::Actor *protagonist, RE::Actor *combat_target);
 		void RegisterforUpdate(RE::Actor *a_actor, std::tuple<RE::MagicCaster *, std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string> data);
 		void Process_Updates(RE::Actor *a_actor, std::chrono::steady_clock::time_point time_now);
 		static bool GetBoolVariable(RE::Actor *a_actor, std::string a_string);
@@ -244,7 +248,6 @@ namespace hooks
 			REL::Relocation<func_t> func{RELOCATION_ID(33630, 34408)};
 			return func(self, a_refund);
 		};
-		static bool PredictAimProjectile(RE::NiPoint3 a_projectilePos, RE::NiPoint3 a_targetPosition, RE::NiPoint3 a_targetVelocity, float a_gravity, RE::NiPoint3 &a_projectileVelocity);
 
 		static inline bool ApproximatelyEqual(float A, float B)
 		{
