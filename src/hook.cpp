@@ -1430,9 +1430,7 @@ namespace hooks
 						}
 					}
 				}
-			}
-
-			
+			}	
 		}
 	}
 
