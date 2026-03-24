@@ -1269,7 +1269,6 @@ namespace hooks
 	void OnMeleeHitHook::UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id)
 	{
 		const auto H = RE::TESDataHandler::GetSingleton();
-		// H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp")
 
 		switch (hash(e_id.c_str(), e_id.size()))
 		{
