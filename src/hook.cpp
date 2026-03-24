@@ -952,6 +952,15 @@ namespace hooks
 				}
 				break;
 			}
+
+			if (static_cast<int32_t>(key) == Settings::GetSingleton()->general.iMidStanceKey)
+			{
+				if (button->IsDown())
+				{
+					OnMeleeHitHook::GetSingleton()->UpdateStanceBuffs(RE::PlayerCharacter::GetSingleton(), "Reset");
+				}
+				break;
+			}
 		}
 
 		return RE::BSEventNotifyControl::kContinue;
@@ -1320,6 +1329,13 @@ namespace hooks
 					a_actor->RemoveSpell(CatStance);
 				}
 				break;
+
+			case "Reset"_h:
+				if (a_actor->HasSpell(WolfStance))
+				{
+					a_actor->RemoveSpell(WolfStance);
+				}
+				break;
 			}
 		}
 	}
@@ -1562,9 +1578,13 @@ namespace hooks
 
 		DS->general.iNeutralStanceKey = static_cast<int>(a_ini.GetLongValue(section, "iNeutralStanceKey", DS->general.iNeutralStanceKey));
 
+		DS->general.iMidStanceKey = static_cast<int>(a_ini.GetLongValue(section, "iMidStanceKey", DS->general.iMidStanceKey));
+
 		a_ini.SetDoubleValue(section, "fNSAI_IncludePlayer_Var", DS->general.fNSAI_IncludePlayer_Var, ";If set to 1, the player will also use this mod's stances and gain their benefits/drawbacks.");
 
 		a_ini.SetLongValue(section, "iNeutralStanceKey", DS->general.iNeutralStanceKey, ";Sync this button/key to the Neutral Stance Key in StanceNG so the VFX are played.");
+
+		a_ini.SetLongValue(section, "iMidStanceKey", DS->general.iMidStanceKey, ";Sync this button/key to the Mid Stance Key, with bUseCycling enabled in StanceNG, so the Neutral VFX status is updated.");
 
 		if (const auto NSAI_IncludePlayer_Var = skyrim_cast<RE::TESGlobal *>(RE::TESDataHandler::GetSingleton()->LookupForm(0x810, "NPCStanceAI.esp")); NSAI_IncludePlayer_Var)
 		{

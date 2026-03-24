@@ -640,6 +640,7 @@ namespace hooks
 			float fNSAI_IncludePlayer_Var = 0.0f;
 
 			int iNeutralStanceKey = 0;
+			int iMidStanceKey = 22;
 
 		} general;
 
