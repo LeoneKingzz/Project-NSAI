@@ -506,7 +506,7 @@ namespace hooks
 
 			case RE::ACTOR_COMBAT_STATE::kNone:
 				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-				OnMeleeHitHook::GetSingleton()->UpdateStanceBuffs(a_actor, "Neutral");
+				OnMeleeHitHook::GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
 
 				break;
 
@@ -1277,21 +1277,25 @@ namespace hooks
 			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
 			break;
 
-		case "Wolf"_h:
+		case "Stag"_h:
 			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
 			break;
 
-		case "Hawk"_h:
+		case "Cat"_h:
 			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
+			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
 			break;
 
-		case "Neutral"_h:
+		case "Wolf"_h:
+			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
@@ -1346,26 +1350,26 @@ namespace hooks
 									else
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-										UpdateStanceBuffs(a_actor, "Neutral");
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 								}
 								else
 								{
 
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Wolf"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
-										UpdateStanceBuffs(a_actor, "Wolf");
+										UpdateStanceBuffs(a_actor, "Stag");
 									}
-									else if (!a_actor->HasKeywordString("NSAI_StanceExclude_Hawk"))
+									else if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
-										UpdateStanceBuffs(a_actor, "Hawk");
+										UpdateStanceBuffs(a_actor, "Cat");
 									}
 									else
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-										UpdateStanceBuffs(a_actor, "Neutral");
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 								}
 							}
@@ -1385,13 +1389,13 @@ namespace hooks
 									else
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-										UpdateStanceBuffs(a_actor, "Neutral");
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 								}
 								else
 								{
 									a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-									UpdateStanceBuffs(a_actor, "Neutral");
+									UpdateStanceBuffs(a_actor, "Wolf");
 								}
 							}
 							else if (tactic == personal_survival)
@@ -1402,28 +1406,28 @@ namespace hooks
 
 								if (decision == offence_tendency)
 								{
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Wolf"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
-										UpdateStanceBuffs(a_actor, "Wolf");
+										UpdateStanceBuffs(a_actor, "Stag");
 									}
 									else
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-										UpdateStanceBuffs(a_actor, "Neutral");
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 								}
 								else
 								{
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Hawk"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
-										UpdateStanceBuffs(a_actor, "Hawk");
+										UpdateStanceBuffs(a_actor, "Cat");
 									}
 									else
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-										UpdateStanceBuffs(a_actor, "Neutral");
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 								}
 							}
