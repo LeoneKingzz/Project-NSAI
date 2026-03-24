@@ -1357,7 +1357,7 @@ namespace hooks
 	{
 		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded()){
 
-			if(a_actor->IsInCombat() && isHumanoid(a_actor)){
+			if(a_actor->IsInCombat() && isHumanoid(a_actor) && IsMeleeOnly(a_actor)){
 
 				if (!GetBoolVariable(a_actor, "bNSAI_Update"))
 				{
@@ -1369,7 +1369,8 @@ namespace hooks
 
 						if (personal_threat > 0 && group_threat > 0 && personal_survival > 0)
 						{
-							if (!a_actor->IsAttacking() && !a_actor->AsActorState()->IsSprinting() && !a_actor->HasKeywordString("NSAI_StanceExclude_All"))
+							if (!a_actor->AsActorState()->IsSprinting() && !a_actor->HasKeywordString("NSAI_StanceExclude_All") 
+							&& (a_actor->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kNone || a_actor->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kBash))
 							{
 								auto tactic = std::min({personal_threat, group_threat, personal_survival});
 
