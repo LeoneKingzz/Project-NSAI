@@ -1269,51 +1269,58 @@ namespace hooks
 	void OnMeleeHitHook::UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id)
 	{
 		const auto H = RE::TESDataHandler::GetSingleton();
+		const auto BearStance = H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp");
+		const auto StagStance = H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp");
+		const auto CatStance = H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp");
+		const auto WolfStance = H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp");
 
-		switch (hash(e_id.c_str(), e_id.size()))
+		if(BearStance && StagStance && CatStance && WolfStance)
 		{
-		case "Bear"_h:
-			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp")))
+			switch (hash(e_id.c_str(), e_id.size()))
 			{
-				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
-			}
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
-			break;
+			case "Bear"_h:
+				if (!a_actor->HasSpell(BearStance))
+				{
+					a_actor->AddSpell(BearStance);
+				}
+				a_actor->RemoveSpell(StagStance);
+				a_actor->RemoveSpell(CatStance);
+				a_actor->RemoveSpell(WolfStance);
+				break;
 
-		case "Stag"_h:
-			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp")))
-			{
-				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
-			}
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
-			break;
+			case "Stag"_h:
+				if (!a_actor->HasSpell(StagStance))
+				{
+					a_actor->AddSpell(StagStance);
+				}
+				a_actor->RemoveSpell(BearStance);
+				a_actor->RemoveSpell(CatStance);
+				a_actor->RemoveSpell(WolfStance);
+				break;
 
-		case "Cat"_h:
-			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp")))
-			{
-				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
-			}
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
-			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
-			break;
+			case "Cat"_h:
+				if (!a_actor->HasSpell(CatStance))
+				{
+					a_actor->AddSpell(CatStance);
+				}
+				a_actor->RemoveSpell(BearStance);
+				a_actor->RemoveSpell(StagStance);
+				a_actor->RemoveSpell(WolfStance);
+				break;
 
-		case "Wolf"_h:
-			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp")))
-			{
-				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
+			case "Wolf"_h:
+				if (!a_actor->HasSpell(WolfStance))
+				{
+					a_actor->AddSpell(WolfStance);
+				}
+				if (a_actor != RE::PlayerCharacter::GetSingleton())
+				{
+					a_actor->RemoveSpell(BearStance);
+					a_actor->RemoveSpell(StagStance);
+					a_actor->RemoveSpell(CatStance);
+				}
+				break;
 			}
-			if (a_actor != RE::PlayerCharacter::GetSingleton())
-			{
-				a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
-				a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
-				a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
-			}
-			break;
 		}
 	}
 
