@@ -497,15 +497,21 @@ namespace hooks
 
 			switch (event->newState.get()) {
 			case RE::ACTOR_COMBAT_STATE::kCombat:
+
 				a_actor->SetGraphVariableBool("bNSAI_Update", false);
-				OnMeleeHitHook::GetSingleton()->RandomizeStance(a_actor);
+				if (!a_actor->HasKeywordString("NSAI_StanceExclude_All") && OnMeleeHitHook::IsMeleeOnly(a_actor))
+				{
+					OnMeleeHitHook::GetSingleton()->RandomizeStance(a_actor);
+				}
 				break;
 
 			case RE::ACTOR_COMBAT_STATE::kSearching:
+
 				a_actor->SetGraphVariableBool("bNSAI_Update", false);
 				break;
 
 			case RE::ACTOR_COMBAT_STATE::kNone:
+			
 				if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
 				{
 					a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
@@ -1286,11 +1292,8 @@ namespace hooks
 		switch (i)
 		{
 		case 0:
-			if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
-			{
-				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-				GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
-			}
+			a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+			GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
 			break;
 
 		case 1:
