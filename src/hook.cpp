@@ -498,6 +498,7 @@ namespace hooks
 			switch (event->newState.get()) {
 			case RE::ACTOR_COMBAT_STATE::kCombat:
 				a_actor->SetGraphVariableBool("bNSAI_Update", false);
+				OnMeleeHitHook::GetSingleton()->RandomizeStance(a_actor);
 				break;
 
 			case RE::ACTOR_COMBAT_STATE::kSearching:
@@ -1275,6 +1276,58 @@ namespace hooks
 		return score;
 	}
 
+	void OnMeleeHitHook::RandomizeStance(RE::Actor *a_actor){
+
+		auto i = GetSingleton()->GenerateRandomInt(0, 3);
+
+		switch (i)
+		{
+		case 0:
+			a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+			GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
+			break;
+
+		case 1:
+			if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
+			{
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
+				UpdateStanceBuffs(a_actor, "Cat");
+			}
+			else
+			{
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+				UpdateStanceBuffs(a_actor, "Wolf");
+			}
+			break;
+
+		case 2:
+			if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
+			{
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
+				UpdateStanceBuffs(a_actor, "Stag");
+			}
+			else
+			{
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+				UpdateStanceBuffs(a_actor, "Wolf");
+			}
+			break;
+
+		case 3:
+			if (!a_actor->HasKeywordString("NSAI_StanceExclude_Bear"))
+			{
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
+				UpdateStanceBuffs(a_actor, "Bear");
+			}
+			else
+			{
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+				UpdateStanceBuffs(a_actor, "Wolf");
+			}
+			break;
+		}
+	}
+
 	void OnMeleeHitHook::UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id)
 	{
 		const auto H = RE::TESDataHandler::GetSingleton();
@@ -1369,8 +1422,7 @@ namespace hooks
 
 						if (personal_threat > 0 && group_threat > 0 && personal_survival > 0)
 						{
-							if (!a_actor->AsActorState()->IsSprinting() && !a_actor->HasKeywordString("NSAI_StanceExclude_All") 
-							&& (a_actor->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kNone || a_actor->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kBash))
+							if (!a_actor->AsActorState()->IsSprinting() && !a_actor->HasKeywordString("NSAI_StanceExclude_All"))
 							{
 								auto tactic = std::min({personal_threat, group_threat, personal_survival});
 
