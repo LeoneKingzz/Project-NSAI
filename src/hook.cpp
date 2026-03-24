@@ -1273,19 +1273,19 @@ namespace hooks
 	{
 		switch (hash(e_id.c_str(), e_id.size()))
 		{
-		case "High"_h:
+		case "Bear"_h:
 			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
 			break;
 
-		case "Mid"_h:
+		case "Wolf"_h:
 			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
 			break;
 
-		case "Low"_h:
+		case "Hawk"_h:
 			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
 			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
@@ -1338,10 +1338,10 @@ namespace hooks
 
 								if (decision == offence_tendency)
 								{
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_High"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Bear"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
-										UpdateStanceBuffs(a_actor, "High");
+										UpdateStanceBuffs(a_actor, "Bear");
 									}
 									else
 									{
@@ -1352,15 +1352,15 @@ namespace hooks
 								else
 								{
 
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Mid"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Wolf"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
-										UpdateStanceBuffs(a_actor, "Mid");
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
-									else if (!a_actor->HasKeywordString("NSAI_StanceExclude_Low"))
+									else if (!a_actor->HasKeywordString("NSAI_StanceExclude_Hawk"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
-										UpdateStanceBuffs(a_actor, "Low");
+										UpdateStanceBuffs(a_actor, "Hawk");
 									}
 									else
 									{
@@ -1377,10 +1377,10 @@ namespace hooks
 
 								if (decision == offence_tendency)
 								{
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_High"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Bear"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
-										UpdateStanceBuffs(a_actor, "High");
+										UpdateStanceBuffs(a_actor, "Bear");
 									}
 									else
 									{
@@ -1402,10 +1402,10 @@ namespace hooks
 
 								if (decision == offence_tendency)
 								{
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Mid"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Wolf"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
-										UpdateStanceBuffs(a_actor, "Mid");
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 									else
 									{
@@ -1415,10 +1415,10 @@ namespace hooks
 								}
 								else
 								{
-									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Low"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Hawk"))
 									{
 										a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
-										UpdateStanceBuffs(a_actor, "Low");
+										UpdateStanceBuffs(a_actor, "Hawk");
 									}
 									else
 									{
