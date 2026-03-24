@@ -506,8 +506,11 @@ namespace hooks
 				break;
 
 			case RE::ACTOR_COMBAT_STATE::kNone:
-				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-				OnMeleeHitHook::GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
+				if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
+				{
+					a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+					OnMeleeHitHook::GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
+				}
 				a_actor->SetGraphVariableBool("bNSAI_Update", false);
 				break;
 
@@ -1283,8 +1286,11 @@ namespace hooks
 		switch (i)
 		{
 		case 0:
-			a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-			GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
+			if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
+			{
+				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+				GetSingleton()->UpdateStanceBuffs(a_actor, "Wolf");
+			}
 			break;
 
 		case 1:
@@ -1292,11 +1298,6 @@ namespace hooks
 			{
 				a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
 				UpdateStanceBuffs(a_actor, "Cat");
-			}
-			else
-			{
-				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-				UpdateStanceBuffs(a_actor, "Wolf");
 			}
 			break;
 
@@ -1306,11 +1307,6 @@ namespace hooks
 				a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
 				UpdateStanceBuffs(a_actor, "Stag");
 			}
-			else
-			{
-				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-				UpdateStanceBuffs(a_actor, "Wolf");
-			}
 			break;
 
 		case 3:
@@ -1318,11 +1314,6 @@ namespace hooks
 			{
 				a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
 				UpdateStanceBuffs(a_actor, "Bear");
-			}
-			else
-			{
-				a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-				UpdateStanceBuffs(a_actor, "Wolf");
 			}
 			break;
 		}
