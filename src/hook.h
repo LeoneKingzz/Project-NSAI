@@ -639,6 +639,8 @@ namespace hooks
 			
 			float fNSAI_IncludePlayer_Var = 0.0f;
 
+			int iNeutralStanceKey = 0;
+
 		} general;
 
 		struct Exclude_AllSpells_inMods

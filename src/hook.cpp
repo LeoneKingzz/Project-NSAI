@@ -909,53 +909,50 @@ namespace hooks
 
 	RE::BSEventNotifyControl InputEventHandler::ProcessEvent(RE::InputEvent* const* a_event, [[maybe_unused]] RE::BSTEventSource<RE::InputEvent*>* a_eventSource)
 	{
-		// using EventType = RE::INPUT_EVENT_TYPE;
-		// using DeviceType = RE::INPUT_DEVICE;
+		using EventType = RE::INPUT_EVENT_TYPE;
+		using DeviceType = RE::INPUT_DEVICE;
 
 		if (!a_event) {
 			return RE::BSEventNotifyControl::kContinue;
 		}
 
-		// for (auto event = *a_event; event; event = event->next) {
-		// 	if (event->eventType != EventType::kButton) {
-		// 		continue;
-		// 	}
+		for (auto event = *a_event; event; event = event->next) {
+			if (event->eventType != EventType::kButton) {
+				continue;
+			}
 
-		// 	auto button = static_cast<RE::ButtonEvent*>(event);
-		// 	if (!button) {
-		// 		continue;
-		// 	}
-		// 	auto key = button->idCode;
-		// 	if (!key) {
-		// 		continue;
-		// 	}
+			auto button = static_cast<RE::ButtonEvent*>(event);
+			if (!button) {
+				continue;
+			}
+			auto key = button->idCode;
+			if (!key) {
+				continue;
+			}
 
-		// 	switch (button->device.get()) {
-		// 	case DeviceType::kMouse:
-		// 		key += kMouseOffset;
-		// 		break;
-		// 	case DeviceType::kKeyboard:
-		// 		key += kKeyboardOffset;
-		// 		break;
-		// 	case DeviceType::kGamepad:
-		// 		key = GetGamepadIndex((RE::BSWin32GamepadDevice::Key)key);
-		// 		break;
-		// 	default:
-		// 		continue;
-		// 	}
+			switch (button->device.get()) {
+			case DeviceType::kMouse:
+				key += kMouseOffset;
+				break;
+			case DeviceType::kKeyboard:
+				key += kKeyboardOffset;
+				break;
+			case DeviceType::kGamepad:
+				key = GetGamepadIndex((RE::BSWin32GamepadDevice::Key)key);
+				break;
+			default:
+				continue;
+			}
 
-		// 	if (key == 274)
-		// 	{
-		// 		auto Playerhandle = RE::PlayerCharacter::GetSingleton();
-		// 		if (button->IsDown() || button->IsHeld() || button->IsPressed()){
-		// 			Playerhandle->SetGraphVariableBool("bPSV_Toggle_PowerSprintAttack", true);
-		// 		}
-		// 		if(button->IsUp()){
-		// 			Playerhandle->SetGraphVariableBool("bPSV_Toggle_PowerSprintAttack", false);
-		// 		}
-		// 		break;
-		// 	}
-		// }
+			if (static_cast<int32_t>(key) == Settings::GetSingleton()->general.iNeutralStanceKey)
+			{
+				if (button->IsDown())
+				{
+					OnMeleeHitHook::GetSingleton()->UpdateStanceBuffs(RE::PlayerCharacter::GetSingleton(), "Wolf");
+				}
+				break;
+			}
+		}
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
@@ -1296,9 +1293,12 @@ namespace hooks
 
 		case "Wolf"_h:
 			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			if (a_actor != RE::PlayerCharacter::GetSingleton())
+			{
+				a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
+				a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
+				a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+			}
 			break;
 		}
 	}
@@ -1531,7 +1531,11 @@ namespace hooks
 
 		DS->general.fNSAI_IncludePlayer_Var = static_cast<float>(a_ini.GetDoubleValue(section, "fNSAI_IncludePlayer_Var", DS->general.fNSAI_IncludePlayer_Var));
 
+		DS->general.iNeutralStanceKey = static_cast<int>(a_ini.GetLongValue(section, "iNeutralStanceKey", DS->general.iNeutralStanceKey));
+
 		a_ini.SetDoubleValue(section, "fNSAI_IncludePlayer_Var", DS->general.fNSAI_IncludePlayer_Var, ";If set to 1, the player will also use this mod's stances and gain their benefits/drawbacks.");
+
+		a_ini.SetLongValue(section, "iNeutralStanceKey", DS->general.iNeutralStanceKey, ";Sync this button/key to the Neutral Stance Key in StanceNG so the VFX are played.");
 
 		if (const auto NSAI_IncludePlayer_Var = skyrim_cast<RE::TESGlobal *>(RE::TESDataHandler::GetSingleton()->LookupForm(0x810, "NPCStanceAI.esp")); NSAI_IncludePlayer_Var)
 		{
