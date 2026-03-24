@@ -1283,21 +1283,30 @@ namespace hooks
 			break;
 
 		case "Stag"_h:
-			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
+			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp")))
+			{
+				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
+			}
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
 			break;
 
 		case "Cat"_h:
-			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
+			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp")))
+			{
+				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
+			}
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
 			break;
 
 		case "Wolf"_h:
-			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
+			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp")))
+			{
+				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
+			}
 			if (a_actor != RE::PlayerCharacter::GetSingleton())
 			{
 				a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
