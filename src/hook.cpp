@@ -1268,36 +1268,39 @@ namespace hooks
 
 	void OnMeleeHitHook::UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id)
 	{
+		const auto H = RE::TESDataHandler::GetSingleton();
+		// H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp")
+
 		switch (hash(e_id.c_str(), e_id.size()))
 		{
 		case "Bear"_h:
-			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
+			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
 			break;
 
 		case "Stag"_h:
-			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
+			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
 			break;
 
 		case "Cat"_h:
-			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
-			a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
+			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
+			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
 			break;
 
 		case "Wolf"_h:
-			a_actor->AddSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_NeutralStanceSpellAbility"));
+			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
 			if (a_actor != RE::PlayerCharacter::GetSingleton())
 			{
-				a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_HighStanceSpellAbility"));
-				a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_MidStanceSpellAbility"));
-				a_actor->RemoveSpell(RE::TESForm::LookupByEditorID<RE::SpellItem>("APO_LowStanceSpellAbility"));
+				a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
+				a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
+				a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
 			}
 			break;
 		}
