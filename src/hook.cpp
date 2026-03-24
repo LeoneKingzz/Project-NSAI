@@ -1273,7 +1273,10 @@ namespace hooks
 		switch (hash(e_id.c_str(), e_id.size()))
 		{
 		case "Bear"_h:
-			a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
+			if (!a_actor->HasSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp")))
+			{
+				a_actor->AddSpell(H->LookupForm<RE::SpellItem>(0x800, "StancesNG.esp"));
+			}
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x801, "StancesNG.esp"));
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x802, "StancesNG.esp"));
 			a_actor->RemoveSpell(H->LookupForm<RE::SpellItem>(0x813, "NPCStanceAI.esp"));
