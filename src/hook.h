@@ -636,8 +636,8 @@ namespace hooks
 		struct General_Settings
 		{
 			void Load(CSimpleIniA &a_ini);
-			bool bWhiteListApproach = false;
-			bool bPatchPureDamageSpells = true;
+			
+			float fNSAI_IncludePlayer_Var = 0.0f;
 
 		} general;
 

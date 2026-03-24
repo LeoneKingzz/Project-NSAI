@@ -12,11 +12,9 @@ void MessageHandler(SKSE::MessagingInterface::Message *a_msg)
 
 		break;
 
-	// case SKSE::MessagingInterface::kPostLoad:
-	// 	hooks::install_postload();
-		
-
-	//     break;
+	case SKSE::MessagingInterface::kPostLoadGame:
+		hooks::Settings::GetSingleton()->Load();
+		break;
 
 	default:
 

@@ -1500,7 +1500,7 @@ namespace hooks
 	// }
 
 	void Settings::Load(){
-		constexpr auto path = "Data\\SKSE\\Plugins\\Custom.ini";
+		constexpr auto path = "Data\\SKSE\\Plugins\\NPCStanceAI.ini";
 
 		CSimpleIniA ini;
 		ini.SetUnicode();
@@ -1509,10 +1509,10 @@ namespace hooks
 
 		general.Load(ini);
 
-		include_spells_mods.Load(ini);
-		include_spells_keywords.Load(ini);
-		exclude_spells_mods.Load(ini);
-		exclude_spells_keywords.Load(ini);
+		// include_spells_mods.Load(ini);
+		// include_spells_keywords.Load(ini);
+		// exclude_spells_mods.Load(ini);
+		// exclude_spells_keywords.Load(ini);
 
 		ini.SaveFile(path);
 	}
@@ -1525,11 +1525,14 @@ namespace hooks
 
 		auto DS = GetSingleton();
 
-		DS->general.bWhiteListApproach = a_ini.GetBoolValue(section, "bWhiteListApproach", DS->general.bWhiteListApproach);
-		DS->general.bPatchPureDamageSpells = a_ini.GetBoolValue(section, "bPatchPureDamageSpells", DS->general.bPatchPureDamageSpells);
+		DS->general.fNSAI_IncludePlayer_Var = static_cast<float>(a_ini.GetDoubleValue(section, "fNSAI_IncludePlayer_Var", DS->general.fNSAI_IncludePlayer_Var));
 
-		a_ini.SetBoolValue(section, "bWhiteListApproach", DS->general.bWhiteListApproach, ";If set to true, only the include mods and keywords are considered. Else only the exclude approach is used");
-		a_ini.SetBoolValue(section, "bPatchPureDamageSpells", DS->general.bPatchPureDamageSpells, ";If set to false, pure NSV_Magic_Damage aren't patched which may help prevent strange mage behaviour if you experience them. However, Doing this will lead to less spell variety.");
+		a_ini.SetDoubleValue(section, "fNSAI_IncludePlayer_Var", DS->general.fNSAI_IncludePlayer_Var, ";If set to 1, the player will also use this mod's stances and gain their benefits/drawbacks.");
+
+		if (const auto NSAI_IncludePlayer_Var = skyrim_cast<RE::TESGlobal *>(RE::TESDataHandler::GetSingleton()->LookupForm(0x810, "NPCStanceAI.esp")); NSAI_IncludePlayer_Var)
+		{
+			NSAI_IncludePlayer_Var->value = DS->general.fNSAI_IncludePlayer_Var;
+		}
 	}
 
 	void Settings::Include_AllSpells_withKeywords::Load(CSimpleIniA &a_ini)
