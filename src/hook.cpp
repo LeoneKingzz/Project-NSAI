@@ -1516,7 +1516,9 @@ namespace hooks
 								{
 									const auto offence_tendency = get_offence_chance(a_actor, personal_threat, CTarget);
 									const auto defence_tendency = get_defence_chance(a_actor, personal_threat, CTarget);
-									auto decision = std::max(offence_tendency, defence_tendency);
+									const auto skirmish_tendency = get_skirmish_chance(a_actor, personal_threat, CTarget);
+
+									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency});
 
 									if (decision == offence_tendency)
 									{
@@ -1531,7 +1533,7 @@ namespace hooks
 											UpdateStanceBuffs(a_actor, "Wolf");
 										}
 									}
-									else
+									else if (decision == defence_tendency)
 									{
 
 										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
@@ -1539,7 +1541,15 @@ namespace hooks
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
 											UpdateStanceBuffs(a_actor, "Stag");
 										}
-										else if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
+										else
+										{
+											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+											UpdateStanceBuffs(a_actor, "Wolf");
+										}
+
+									}else{
+
+										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
 										{
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
 											UpdateStanceBuffs(a_actor, "Cat");
@@ -1555,7 +1565,45 @@ namespace hooks
 								{
 									const auto offence_tendency = get_offence_chance(a_actor, group_threat, CTarget);
 									const auto defence_tendency = get_defence_chance(a_actor, group_threat, CTarget);
-									auto decision = std::max(offence_tendency, defence_tendency);
+									const auto skirmish_tendency = get_skirmish_chance(a_actor, group_threat, CTarget);
+
+									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency});
+
+									if (decision == offence_tendency)
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Wolf");
+									}
+									else if (decision == defence_tendency)
+									{
+
+										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
+										{
+											a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
+											UpdateStanceBuffs(a_actor, "Stag");
+										}
+										else
+										{
+											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+											UpdateStanceBuffs(a_actor, "Wolf");
+										}
+
+									}else{
+
+										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
+										{
+											a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
+											UpdateStanceBuffs(a_actor, "Cat");
+										}
+									}
+								}
+								else if (tactic == personal_survival)
+								{
+									const auto offence_tendency = get_offence_chance(a_actor, personal_threat, CTarget);
+									const auto defence_tendency = get_defence_chance(a_actor, personal_threat, CTarget);
+									const auto skirmish_tendency = get_skirmish_chance(a_actor, personal_threat, CTarget);
+
+									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency});
 
 									if (decision == offence_tendency)
 									{
@@ -1570,20 +1618,9 @@ namespace hooks
 											UpdateStanceBuffs(a_actor, "Wolf");
 										}
 									}
-									else
+									else if (decision == defence_tendency)
 									{
-										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-										UpdateStanceBuffs(a_actor, "Wolf");
-									}
-								}
-								else if (tactic == personal_survival)
-								{
-									const auto offence_tendency = get_offence_chance(a_actor, personal_survival, CTarget);
-									const auto defence_tendency = get_defence_chance(a_actor, personal_survival, CTarget);
-									auto decision = std::max(offence_tendency, defence_tendency);
 
-									if (decision == offence_tendency)
-									{
 										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
 										{
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
@@ -1597,6 +1634,7 @@ namespace hooks
 									}
 									else
 									{
+
 										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
 										{
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
@@ -1609,6 +1647,7 @@ namespace hooks
 										}
 									}
 								}
+								
 								a_actor->SetGraphVariableBool("bNSAI_Update", true);
 								GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "NSAI_Stance_Update"));
 							}
