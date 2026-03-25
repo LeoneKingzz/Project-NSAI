@@ -1300,6 +1300,12 @@ namespace hooks
 					{
 						score += style->generalData.defensiveMult;
 					}
+
+					if (GetBoolVariable(a_actor, "IsStaggering") || GetBoolVariable(a_actor, "IsRecoiling") 
+					|| a_actor->AsActorState()->GetKnockState() > RE::KNOCK_STATE_ENUM::kNormal)
+					{
+						score += style->generalData.defensiveMult;
+					}
 				}
 			}
 		}
