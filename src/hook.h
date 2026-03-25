@@ -167,7 +167,7 @@ namespace hooks
 		static bool IsEquipped(RE::Actor *a_actor, RE::TESBoundObject *a_object);
 
 		static bool isPowerAttacking(RE::Actor *a_actor);
-		static float GetActorValuePercent(RE::Actor *a_actor, RE::ActorValue a_value);
+		// static float GetActorValuePercent(RE::Actor *a_actor, RE::ActorValue a_value);
 		static bool IsCasting(RE::Actor *a_actor);
 		static void UpdateCombatTarget(RE::Actor* a_actor);
 		static bool isHumanoid(RE::Actor *a_actor);
@@ -183,9 +183,33 @@ namespace hooks
 		void Re_EquipAll(RE::Actor *a_actor);
 		RE::BGSAttackData *get_attackData(RE::Actor *a);
 		float get_offence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
-		float get_defence_chance(RE::Actor *protagonist, float combat_threat_value, RE::Actor *target);
+		float get_defence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
+		float get_skirmish_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
 		void UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id);
 		bool AssessStanceAI(RE::Actor *a_actor, std::string e_id);
+		static bool GetLOS(RE::Actor *a_actor, RE::Actor *a_target)
+		{
+			auto result = false;
+			return a_actor->HasLineOfSight(a_target, result) && result;
+		};
+		static float GetActorValuePercent(RE::Actor *a_actor, RE::ActorValue a_value)
+		{
+			using func_t = decltype(&GetActorValuePercent);
+			REL::Relocation<func_t> func{RELOCATION_ID(36347, 37337)};
+			return func(a_actor, a_value);
+		};
+		static float GetHealthPercentage(RE::Actor *a_actor)
+		{
+			using func_t = decltype(&GetHealthPercentage);
+			REL::Relocation<func_t> func{RELOCATION_ID(36349, 37339)};
+			return func(a_actor);
+		};
+		static float GetStaminaPercentage(RE::Actor *a_actor)
+		{
+			using func_t = decltype(&GetStaminaPercentage);
+			REL::Relocation<func_t> func{RELOCATION_ID(36348, 37338)};
+			return func(a_actor);
+		};
 		void RandomizeStance(RE::Actor *a_actor);
 		RE::Actor *GetCombatTarget(RE::Actor *a_actor);
 		float confidence_threshold(RE::Actor *a_actor, int confidence, bool inverse = false);

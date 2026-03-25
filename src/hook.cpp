@@ -109,18 +109,18 @@ namespace hooks
 		return cond(params);
 	}
 
-	float OnMeleeHitHook::GetActorValuePercent(RE::Actor *a_actor, RE::ActorValue a_value)
-	{
-		auto result = 0.0f;
-		auto cur_value = a_actor->AsActorValueOwner()->GetActorValue(a_value);
-		auto perm_value = a_actor->AsActorValueOwner()->GetPermanentActorValue(a_value);
+	// float OnMeleeHitHook::GetActorValuePercent(RE::Actor *a_actor, RE::ActorValue a_value)
+	// {
+	// 	auto result = 0.0f;
+	// 	auto cur_value = a_actor->AsActorValueOwner()->GetActorValue(a_value);
+	// 	auto perm_value = a_actor->AsActorValueOwner()->GetPermanentActorValue(a_value);
 
-		if (perm_value != 0.0f)
-		{
-			result = cur_value / perm_value;
-		}
-		return result;
-	}
+	// 	if (perm_value != 0.0f)
+	// 	{
+	// 		result = cur_value / perm_value;
+	// 	}
+	// 	return result;
+	// }
 
 	bool OnMeleeHitHook::isHumanoid(RE::Actor* a_actor)
 	{
@@ -1248,9 +1248,23 @@ namespace hooks
 				if (combat_threat_value > 0 && style->generalData.offensiveMult > 0)
 				{
 					score += (style->generalData.offensiveMult) / (1 / combat_threat_value);
-					if (!IsMeleeOnly(target))
+
+					if (!IsMeleeOnly(target) && !target->IsAttacking() && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
 					{
 						score += style->generalData.offensiveMult;
+					}
+					if (!GetLOS(target, a_actor) && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
+					{
+						score += style->generalData.groupOffensiveMult;
+					}
+					if (GetBoolVariable(target, "Isblocking") && GetStaminaPercentage(target) <= 0.15)
+					{
+						score += style->generalData.offensiveMult;
+					}
+					if (GetBoolVariable(target, "IsStaggering") || GetBoolVariable(target, "IsRecoiling") 
+					|| target->AsActorState()->GetKnockState() > RE::KNOCK_STATE_ENUM::kNormal)
+					{
+						score += style->generalData.groupOffensiveMult;
 					}
 				}
 			}
@@ -1259,28 +1273,74 @@ namespace hooks
 		return score;
 	}
 
-	float OnMeleeHitHook::get_defence_chance(RE::Actor *protagonist, float combat_threat_value, RE::Actor *target)
+	float OnMeleeHitHook::get_defence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target)
 	{
 		float score = 0.0f;
 
-		if (protagonist->GetActorRuntimeData().combatController)
+		if (a_actor->GetActorRuntimeData().combatController)
 		{
-			RE::TESCombatStyle *style = protagonist->GetActorRuntimeData().combatController->combatStyle;
+			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
 			if (style)
 			{
 				if (combat_threat_value > 0 && style->generalData.defensiveMult > 0)
 				{
 					score += style->generalData.defensiveMult / combat_threat_value;
 
-					if (IsMeleeOnly(target))
+					if (GetHealthPercentage(a_actor) <= 0.65 && GetStaminaPercentage(a_actor) >= 0.65)
 					{
-						score += style->closeRangeData.circleMult;
-						score += style->closeRangeData.fallbackMult;
+						score += style->generalData.defensiveMult;
+					}
+
+					if (target->IsAttacking() || GetBoolVariable(target, "IsBashing"))
+					{
+						score += style->generalData.defensiveMult;
+					}
+
+					if (GetLOS(target, a_actor) && target->AsActorState()->IsSprinting())
+					{
+						score += style->generalData.defensiveMult;
 					}
 				}
 			}
 		}
-		// score += protagonist->AsActorValueOwner()->GetActorValue(RE::ActorValue::kBlock) / 100.0f;
+		// score += a_actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kBlock) / 100.0f;
+
+		return score;
+	}
+
+	float OnMeleeHitHook::get_skirmish_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target)
+	{
+		float score = 0.0f;
+
+		if (a_actor->GetActorRuntimeData().combatController)
+		{
+			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
+			if (style)
+			{
+				if (combat_threat_value > 0 && style->closeRangeData.circleMult > 0)
+				{
+					score += (style->closeRangeData.circleMult + style->longRangeData.strafeMult + style->generalData.avoidThreatChance) / combat_threat_value;
+                    
+					if (GetStaminaPercentage(a_actor) < 0.5 && GetHealthPercentage(a_actor) > 0.65)
+					{
+						score += style->closeRangeData.fallbackMult;
+					}
+					if (IsCasting(target) || GetBoolVariable(target, "IsShouting"))
+					{
+						score += style->closeRangeData.circleMult;
+					}
+					if (a_actor->GetPosition().GetDistance(target->GetPosition()) > 512.0f && GetStaminaPercentage(target) <= 0.20)
+					{
+						score += style->closeRangeData.flankDistanceMult;
+					}
+					if (GetStaminaPercentage(a_actor) <= 0.2 && GetLOS(target, a_actor))
+					{
+						score += style->closeRangeData.circleMult;
+					}
+				}
+			}
+		}
+		// score += a_actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kBlock) / 100.0f;
 
 		return score;
 	}
@@ -1442,7 +1502,7 @@ namespace hooks
 
 						if (personal_threat > 0 && group_threat > 0 && personal_survival > 0)
 						{
-							if (!a_actor->AsActorState()->IsSprinting() && !a_actor->HasKeywordString("NSAI_StanceExclude_All"))
+							if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
 							{
 								auto tactic = std::min({personal_threat, group_threat, personal_survival});
 
