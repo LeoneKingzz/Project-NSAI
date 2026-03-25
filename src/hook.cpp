@@ -1262,7 +1262,7 @@ namespace hooks
 						score += style->generalData.offensiveMult;
 					}
 					if (GetBoolVariable(target, "IsStaggering") || GetBoolVariable(target, "IsRecoiling") 
-					|| target->AsActorState()->GetKnockState() > RE::KNOCK_STATE_ENUM::kNormal)
+					|| target->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
 					{
 						score += style->generalData.groupOffensiveMult;
 					}
@@ -1302,7 +1302,7 @@ namespace hooks
 					}
 
 					if (GetBoolVariable(a_actor, "IsStaggering") || GetBoolVariable(a_actor, "IsRecoiling") 
-					|| a_actor->AsActorState()->GetKnockState() > RE::KNOCK_STATE_ENUM::kNormal)
+					|| a_actor->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
 					{
 						score += style->generalData.defensiveMult;
 					}
