@@ -185,6 +185,7 @@ namespace hooks
 		float get_offence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
 		float get_defence_chance(RE::Actor *protagonist, float combat_threat_value, RE::Actor *target);
 		void UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id);
+		bool AssessStanceAI(RE::Actor *a_actor, std::string e_id);
 		void RandomizeStance(RE::Actor *a_actor);
 		RE::Actor *GetCombatTarget(RE::Actor *a_actor);
 		float confidence_threshold(RE::Actor *a_actor, int confidence, bool inverse = false);

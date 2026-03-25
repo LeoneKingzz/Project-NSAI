@@ -1387,6 +1387,32 @@ namespace hooks
 		}
 	}
 
+	bool OnMeleeHitHook::AssessStanceAI(RE::Actor *a_actor, std::string e_id)
+	{
+		bool result = false;
+
+		switch (hash(e_id.c_str(), e_id.size()))
+		{
+		case "Bear"_h:
+			
+			break;
+
+		case "Stag"_h:
+			
+			break;
+
+		case "Cat"_h:
+			
+			break;
+
+		case "Wolf"_h:
+			
+			break;
+		}
+
+		return result;
+	}
+
 	RE::Actor *OnMeleeHitHook::GetCombatTarget(RE::Actor *a_actor)
 	{
 		if (auto t_handle = a_actor->GetActorRuntimeData().currentCombatTarget; t_handle)
