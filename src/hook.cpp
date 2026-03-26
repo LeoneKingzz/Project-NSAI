@@ -1253,14 +1253,16 @@ namespace hooks
 				{
 					score += style->generalData.groupOffensiveMult;
 				}
-				if (GetBoolVariable(target, "Isblocking") && GetStaminaPercentage(target) <= 0.15)
+				if (GetBoolVariable(target, "Isblocking") && GetStaminaPercentage(target) <= 0.15 && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
 				{
-					score += style->generalData.offensiveMult;
+					score += style->meleeData.powerAttackBlockingMult;
 				}
-				if (GetBoolVariable(target, "IsStaggering") || GetBoolVariable(target, "IsRecoiling") 
-				|| target->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
+				if ((GetBoolVariable(target, "IsStaggering") || GetBoolVariable(target, "IsRecoiling") 
+				|| target->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal) 
+				&& a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
 				{
-					score += style->generalData.groupOffensiveMult;
+					score += style->meleeData.attackIncapacitatedMult;
+					score += style->meleeData.powerAttackIncapacitatedMult;
 				}
 			}
 		}
@@ -1282,14 +1284,21 @@ namespace hooks
 					score += style->generalData.defensiveMult;
 				}
 
-				if (target->IsAttacking() || GetBoolVariable(target, "IsBashing"))
+				if (target->IsAttacking() && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f 
+				&& GetLOS(target, a_actor) && GetLOS(a_actor, target))
 				{
-					score += style->generalData.defensiveMult;
+					score += style->meleeData.bashAttackMult;
+					score += style->meleeData.bashPowerAttackMult;
 				}
 
-				if (GetLOS(target, a_actor) && target->AsActorState()->IsSprinting())
+				if(GetLOS(target, a_actor) && GetLOS(a_actor, target))
 				{
-					score += style->generalData.avoidThreatChance;
+					if (target->AsActorState()->IsSprinting() || (GetBoolVariable(target, "IsBashing") 
+					&& a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f))
+					{
+						score += style->generalData.avoidThreatChance;
+						score += style->closeRangeData.circleMult;
+					}
 				}
 
 				if (GetBoolVariable(a_actor, "IsStaggering") || GetBoolVariable(a_actor, "IsRecoiling") 
@@ -1320,10 +1329,12 @@ namespace hooks
 				if (IsCasting(target) || GetBoolVariable(target, "IsShouting"))
 				{
 					score += style->longRangeData.strafeMult;
+					score += style->closeRangeData.flankDistanceMult;
 				}
 				if (a_actor->GetPosition().GetDistance(target->GetPosition()) > 512.0f && GetStaminaPercentage(target) <= 0.20)
 				{
 					score += style->closeRangeData.flankDistanceMult;
+					score += style->closeRangeData.stalkTimeMult;
 				}
 				if (GetStaminaPercentage(a_actor) <= 0.2 && GetLOS(target, a_actor))
 				{
