@@ -1281,7 +1281,7 @@ namespace hooks
 			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
 			if (style)
 			{
-				if ((GetHealthPercentage(a_actor) <= 0.65 && GetStaminaPercentage(a_actor) >= 0.65) || GetBoolVariable(a_actor, "Isblocking"))
+				if ((GetHealthPercentage(a_actor) <= 0.65 && GetStaminaPercentage(a_actor) >= 0.65) || (GetBoolVariable(a_actor, "Isblocking") && isPowerAttacking(target)))
 				{
 					score += style->generalData.defensiveMult;
 				}
@@ -1328,7 +1328,8 @@ namespace hooks
 				{
 					score += style->closeRangeData.fallbackMult;
 				}
-				if (IsCasting(target) || GetBoolVariable(target, "IsShouting"))
+				if (IsCasting(target) || GetBoolVariable(target, "IsShouting") || 
+				((Actor_GetReach(target) > Actor_GetReach(a_actor)) && target->IsAttacking() && !GetBoolVariable(a_actor, "Isblocking")))
 				{
 					score += style->longRangeData.strafeMult;
 					score += style->closeRangeData.circleMult;
