@@ -182,9 +182,9 @@ namespace hooks
 		void UnequipAll(RE::Actor* a_actor);
 		void Re_EquipAll(RE::Actor *a_actor);
 		RE::BGSAttackData *get_attackData(RE::Actor *a);
-		float get_offence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
-		float get_defence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
-		float get_skirmish_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target);
+		float get_offence_chance(RE::Actor *a_actor, RE::Actor *target);
+		float get_defence_chance(RE::Actor *a_actor, RE::Actor *target);
+		float get_skirmish_chance(RE::Actor *a_actor, RE::Actor *target);
 		void UpdateStanceBuffs(RE::Actor *a_actor, std::string e_id);
 		bool AssessStanceAI(RE::Actor *a_actor, std::string e_id);
 		static bool GetLOS(RE::Actor *a_actor, RE::Actor *a_target)

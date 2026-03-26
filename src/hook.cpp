@@ -1236,7 +1236,7 @@ namespace hooks
 		}
 	}
 
-	float OnMeleeHitHook::get_offence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target)
+	float OnMeleeHitHook::get_offence_chance(RE::Actor *a_actor, RE::Actor *target)
 	{
 		float score = 0.0f;
 
@@ -1245,27 +1245,22 @@ namespace hooks
 			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
 			if (style)
 			{
-				if (combat_threat_value > 0 && style->generalData.offensiveMult > 0)
+				if (!IsMeleeOnly(target) && !target->IsAttacking() && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
 				{
-					score += (style->generalData.offensiveMult) / (1 / combat_threat_value);
-
-					if (!IsMeleeOnly(target) && !target->IsAttacking() && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
-					{
-						score += style->generalData.offensiveMult;
-					}
-					if (!GetLOS(target, a_actor) && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
-					{
-						score += style->generalData.groupOffensiveMult;
-					}
-					if (GetBoolVariable(target, "Isblocking") && GetStaminaPercentage(target) <= 0.15)
-					{
-						score += style->generalData.offensiveMult;
-					}
-					if (GetBoolVariable(target, "IsStaggering") || GetBoolVariable(target, "IsRecoiling") 
-					|| target->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
-					{
-						score += style->generalData.groupOffensiveMult;
-					}
+					score += style->generalData.offensiveMult;
+				}
+				if (!GetLOS(target, a_actor) && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
+				{
+					score += style->generalData.groupOffensiveMult;
+				}
+				if (GetBoolVariable(target, "Isblocking") && GetStaminaPercentage(target) <= 0.15)
+				{
+					score += style->generalData.offensiveMult;
+				}
+				if (GetBoolVariable(target, "IsStaggering") || GetBoolVariable(target, "IsRecoiling") 
+				|| target->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
+				{
+					score += style->generalData.groupOffensiveMult;
 				}
 			}
 		}
@@ -1273,7 +1268,7 @@ namespace hooks
 		return score;
 	}
 
-	float OnMeleeHitHook::get_defence_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target)
+	float OnMeleeHitHook::get_defence_chance(RE::Actor *a_actor, RE::Actor *target)
 	{
 		float score = 0.0f;
 
@@ -1282,30 +1277,25 @@ namespace hooks
 			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
 			if (style)
 			{
-				if (combat_threat_value > 0 && style->generalData.defensiveMult > 0)
+				if (GetHealthPercentage(a_actor) <= 0.65 && GetStaminaPercentage(a_actor) >= 0.65)
 				{
-					score += style->generalData.defensiveMult / combat_threat_value;
+					score += style->generalData.defensiveMult;
+				}
 
-					if (GetHealthPercentage(a_actor) <= 0.65 && GetStaminaPercentage(a_actor) >= 0.65)
-					{
-						score += style->generalData.defensiveMult;
-					}
+				if (target->IsAttacking() || GetBoolVariable(target, "IsBashing"))
+				{
+					score += style->generalData.defensiveMult;
+				}
 
-					if (target->IsAttacking() || GetBoolVariable(target, "IsBashing"))
-					{
-						score += style->generalData.defensiveMult;
-					}
+				if (GetLOS(target, a_actor) && target->AsActorState()->IsSprinting())
+				{
+					score += style->generalData.avoidThreatChance;
+				}
 
-					if (GetLOS(target, a_actor) && target->AsActorState()->IsSprinting())
-					{
-						score += style->generalData.defensiveMult;
-					}
-
-					if (GetBoolVariable(a_actor, "IsStaggering") || GetBoolVariable(a_actor, "IsRecoiling") 
-					|| a_actor->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
-					{
-						score += style->generalData.defensiveMult;
-					}
+				if (GetBoolVariable(a_actor, "IsStaggering") || GetBoolVariable(a_actor, "IsRecoiling") 
+				|| a_actor->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
+				{
+					score += style->generalData.defensiveMult;
 				}
 			}
 		}
@@ -1314,7 +1304,7 @@ namespace hooks
 		return score;
 	}
 
-	float OnMeleeHitHook::get_skirmish_chance(RE::Actor *a_actor, float combat_threat_value, RE::Actor *target)
+	float OnMeleeHitHook::get_skirmish_chance(RE::Actor *a_actor, RE::Actor *target)
 	{
 		float score = 0.0f;
 
@@ -1323,26 +1313,21 @@ namespace hooks
 			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
 			if (style)
 			{
-				if (combat_threat_value > 0 && style->closeRangeData.circleMult > 0)
+				if (GetStaminaPercentage(a_actor) < 0.5 && GetHealthPercentage(a_actor) > 0.65)
 				{
-					score += (style->closeRangeData.circleMult + style->longRangeData.strafeMult + style->generalData.avoidThreatChance) / combat_threat_value;
-                    
-					if (GetStaminaPercentage(a_actor) < 0.5 && GetHealthPercentage(a_actor) > 0.65)
-					{
-						score += style->closeRangeData.fallbackMult;
-					}
-					if (IsCasting(target) || GetBoolVariable(target, "IsShouting"))
-					{
-						score += style->closeRangeData.circleMult;
-					}
-					if (a_actor->GetPosition().GetDistance(target->GetPosition()) > 512.0f && GetStaminaPercentage(target) <= 0.20)
-					{
-						score += style->closeRangeData.flankDistanceMult;
-					}
-					if (GetStaminaPercentage(a_actor) <= 0.2 && GetLOS(target, a_actor))
-					{
-						score += style->closeRangeData.circleMult;
-					}
+					score += style->closeRangeData.fallbackMult;
+				}
+				if (IsCasting(target) || GetBoolVariable(target, "IsShouting"))
+				{
+					score += style->longRangeData.strafeMult;
+				}
+				if (a_actor->GetPosition().GetDistance(target->GetPosition()) > 512.0f && GetStaminaPercentage(target) <= 0.20)
+				{
+					score += style->closeRangeData.flankDistanceMult;
+				}
+				if (GetStaminaPercentage(a_actor) <= 0.2 && GetLOS(target, a_actor))
+				{
+					score += style->closeRangeData.circleMult;
 				}
 			}
 		}
@@ -1511,14 +1496,13 @@ namespace hooks
 							if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
 							{
 								auto tactic = std::min({personal_threat, group_threat, personal_survival});
+								const auto offence_tendency = get_offence_chance(a_actor, CTarget);
+								const auto defence_tendency = get_defence_chance(a_actor, CTarget);
+								const auto skirmish_tendency = get_skirmish_chance(a_actor, CTarget);
 
 								if (tactic == personal_threat)
 								{
-									const auto offence_tendency = get_offence_chance(a_actor, personal_threat, CTarget);
-									const auto defence_tendency = get_defence_chance(a_actor, personal_threat, CTarget);
-									const auto skirmish_tendency = get_skirmish_chance(a_actor, personal_threat, CTarget);
-
-									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency});
+									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency, personal_threat});
 
 									if (decision == offence_tendency)
 									{
@@ -1526,11 +1510,6 @@ namespace hooks
 										{
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
 											UpdateStanceBuffs(a_actor, "Bear");
-										}
-										else
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-											UpdateStanceBuffs(a_actor, "Wolf");
 										}
 									}
 									else if (decision == defence_tendency)
@@ -1541,33 +1520,25 @@ namespace hooks
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
 											UpdateStanceBuffs(a_actor, "Stag");
 										}
-										else
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-											UpdateStanceBuffs(a_actor, "Wolf");
-										}
-
-									}else{
+									}
+									else if (decision == skirmish_tendency)
+									{
 
 										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
 										{
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
 											UpdateStanceBuffs(a_actor, "Cat");
 										}
-										else
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-											UpdateStanceBuffs(a_actor, "Wolf");
-										}
+									}else
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 								}
 								else if (tactic == group_threat)
 								{
-									const auto offence_tendency = get_offence_chance(a_actor, group_threat, CTarget);
-									const auto defence_tendency = get_defence_chance(a_actor, group_threat, CTarget);
-									const auto skirmish_tendency = get_skirmish_chance(a_actor, group_threat, CTarget);
-
-									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency});
+									
+									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency, group_threat});
 
 									if (decision == offence_tendency)
 									{
@@ -1585,64 +1556,56 @@ namespace hooks
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
 											UpdateStanceBuffs(a_actor, "Stag");
 										}
-
-									}else{
+									}
+									else if (decision == skirmish_tendency)
+									{
 
 										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
 										{
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
 											UpdateStanceBuffs(a_actor, "Cat");
-										}
-									}
-								}
-								else if (tactic == personal_survival)
-								{
-									const auto offence_tendency = get_offence_chance(a_actor, personal_survival, CTarget);
-									const auto defence_tendency = get_defence_chance(a_actor, personal_survival, CTarget);
-									const auto skirmish_tendency = get_skirmish_chance(a_actor, personal_survival, CTarget);
-
-									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency});
-
-									if (decision == offence_tendency)
-									{
-										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Bear"))
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
-											UpdateStanceBuffs(a_actor, "Bear");
-										}
-										else
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-											UpdateStanceBuffs(a_actor, "Wolf");
-										}
-									}
-									else if (decision == defence_tendency)
-									{
-
-										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
-											UpdateStanceBuffs(a_actor, "Stag");
-										}
-										else
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-											UpdateStanceBuffs(a_actor, "Wolf");
 										}
 									}
 									else
 									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Wolf");
+									}
+								}
+								else if (tactic == personal_survival)
+								{
+									auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency, personal_survival});
+
+									if (decision == offence_tendency)
+									{
+										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Bear"))
+										{
+											a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
+											UpdateStanceBuffs(a_actor, "Bear");
+										}
+									}
+									else if (decision == defence_tendency)
+									{
+
+										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
+										{
+											a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
+											UpdateStanceBuffs(a_actor, "Stag");
+										}
+									}
+									else if (decision == skirmish_tendency)
+									{
 
 										if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
 										{
 											a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
 											UpdateStanceBuffs(a_actor, "Cat");
 										}
-										else
-										{
-											a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-											UpdateStanceBuffs(a_actor, "Wolf");
-										}
+									}
+									else
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+										UpdateStanceBuffs(a_actor, "Wolf");
 									}
 								}
 
