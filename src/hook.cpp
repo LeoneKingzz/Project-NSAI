@@ -1333,11 +1333,12 @@ namespace hooks
 				}
 				if (a_actor->GetPosition().GetDistance(target->GetPosition()) > 512.0f && GetStaminaPercentage(target) <= 0.20)
 				{
-					score += style->closeRangeData.flankDistanceMult;
 					score += style->closeRangeData.stalkTimeMult;
+					score += a_actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kLightArmor) / 100.0f;
 				}
 				if (GetStaminaPercentage(a_actor) <= 0.2 && GetLOS(target, a_actor))
 				{
+					score += style->closeRangeData.flankDistanceMult;
 					score += a_actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kSneak) / 100.0f;
 				}
 			}
