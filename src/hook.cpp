@@ -458,12 +458,7 @@ namespace hooks
 			if (event->equipped)
 			{
 				if(item->IsMagicItem() && item->Is(RE::FormType::Spell)){
-
-					// if (OnMeleeHitHook::GetBoolVariable(a_actor, "dum"))
-					// {
-					// 	a_actor->SetGraphVariableBool("dum", false);
-					// 	OnMeleeHitHook::GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 2000ms, "Dum_Update"));
-					// }
+                  //
 				}
 			}
 
@@ -503,7 +498,7 @@ namespace hooks
 				{
 					a_actor->SetGraphVariableBool("bNSAI_Update", true);
 					OnMeleeHitHook::GetSingleton()->RandomizeStance(a_actor);
-					OnMeleeHitHook::GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "NSAI_Stance_Update"));
+					OnMeleeHitHook::GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 6000ms, "NSAI_Stance_Update"));
 				}
 				break;
 
@@ -1549,7 +1544,7 @@ namespace hooks
 								}
 
 								a_actor->SetGraphVariableBool("bNSAI_Update", true);
-								GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "NSAI_Stance_Update"));
+								GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 6000ms, "NSAI_Stance_Update"));
 							}
 						}
 					}
