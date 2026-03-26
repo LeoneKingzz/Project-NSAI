@@ -1281,7 +1281,7 @@ namespace hooks
 			RE::TESCombatStyle *style = a_actor->GetActorRuntimeData().combatController->combatStyle;
 			if (style)
 			{
-				if (GetHealthPercentage(a_actor) <= 0.65 && GetStaminaPercentage(a_actor) >= 0.65)
+				if ((GetHealthPercentage(a_actor) <= 0.65 && GetStaminaPercentage(a_actor) >= 0.65) || GetBoolVariable(a_actor, "Isblocking"))
 				{
 					score += style->generalData.defensiveMult;
 				}
