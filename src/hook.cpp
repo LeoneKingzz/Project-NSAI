@@ -1255,14 +1255,14 @@ namespace hooks
 				}
 				if (GetBoolVariable(target, "Isblocking") && GetStaminaPercentage(target) <= 0.15 && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
 				{
-					score += style->meleeData.powerAttackBlockingMult;
+					score += style->meleeData.powerAttackBlockingMult / 10.0f;
 				}
 				if ((GetBoolVariable(target, "IsStaggering") || GetBoolVariable(target, "IsRecoiling") 
 				|| target->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal) 
 				&& a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f)
 				{
-					score += style->meleeData.attackIncapacitatedMult;
-					score += style->meleeData.powerAttackIncapacitatedMult;
+					score += style->meleeData.attackIncapacitatedMult / 10.0f;
+					score += style->meleeData.powerAttackIncapacitatedMult / 10.0f;
 				}
 			}
 		}
@@ -1287,8 +1287,8 @@ namespace hooks
 				if (target->IsAttacking() && a_actor->GetPosition().GetDistance(target->GetPosition()) <= 512.0f 
 				&& GetLOS(target, a_actor) && GetLOS(a_actor, target))
 				{
-					score += style->meleeData.bashAttackMult;
-					score += style->meleeData.bashPowerAttackMult;
+					score += style->meleeData.bashAttackMult / 10.0f;
+					score += style->meleeData.bashPowerAttackMult / 10.0f;
 				}
 
 				if(GetLOS(target, a_actor) && GetLOS(a_actor, target))
@@ -1304,7 +1304,7 @@ namespace hooks
 				if (GetBoolVariable(a_actor, "IsStaggering") || GetBoolVariable(a_actor, "IsRecoiling") 
 				|| a_actor->AsActorState()->GetKnockState() != RE::KNOCK_STATE_ENUM::kNormal)
 				{
-					score += style->generalData.defensiveMult;
+					score += a_actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kBlock) / 100.0f;
 				}
 			}
 		}
@@ -1329,7 +1329,7 @@ namespace hooks
 				if (IsCasting(target) || GetBoolVariable(target, "IsShouting"))
 				{
 					score += style->longRangeData.strafeMult;
-					score += style->closeRangeData.flankDistanceMult;
+					score += style->closeRangeData.circleMult;
 				}
 				if (a_actor->GetPosition().GetDistance(target->GetPosition()) > 512.0f && GetStaminaPercentage(target) <= 0.20)
 				{
@@ -1338,7 +1338,7 @@ namespace hooks
 				}
 				if (GetStaminaPercentage(a_actor) <= 0.2 && GetLOS(target, a_actor))
 				{
-					score += style->closeRangeData.circleMult;
+					score += a_actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kSneak) / 100.0f;
 				}
 			}
 		}
