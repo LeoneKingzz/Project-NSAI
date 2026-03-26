@@ -1495,62 +1495,75 @@ namespace hooks
 	{
 		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded()){
 
-			if(a_actor->IsInCombat() && isHumanoid(a_actor) && IsMeleeOnly(a_actor)){
+			if(a_actor->IsInCombat() && isHumanoid(a_actor)){
 
-				if (!GetBoolVariable(a_actor, "bNSAI_Update"))
+				if (IsMeleeOnly(a_actor))
 				{
-					if (const auto CTarget = GetCombatTarget(a_actor); CTarget){
-						// const auto personal_threat = get_personal_threatRatio(a_actor, CTarget);
-						// const auto group_threat = get_group_threatRatio(a_actor, CTarget);
-						// const auto personal_survival = get_personal_survivalRatio(a_actor, CTarget);
-						// auto tactic = std::min({personal_threat, group_threat, personal_survival});
-						if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
+					if (!GetBoolVariable(a_actor, "bNSAI_Update"))
+					{
+						if (const auto CTarget = GetCombatTarget(a_actor); CTarget && !a_actor->IsAttacking())
 						{
-							const auto offence_tendency = get_offence_chance(a_actor, CTarget);
-							const auto defence_tendency = get_defence_chance(a_actor, CTarget);
-							const auto skirmish_tendency = get_skirmish_chance(a_actor, CTarget);
-							const auto neutral_tendency = 0.0f;
-							auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency, neutral_tendency});
-
-							if (offence_tendency > 0 && decision == offence_tendency)
+							// const auto personal_threat = get_personal_threatRatio(a_actor, CTarget);
+							// const auto group_threat = get_group_threatRatio(a_actor, CTarget);
+							// const auto personal_survival = get_personal_survivalRatio(a_actor, CTarget);
+							// auto tactic = std::min({personal_threat, group_threat, personal_survival});
+							if (!a_actor->HasKeywordString("NSAI_StanceExclude_All"))
 							{
-								if (!a_actor->HasKeywordString("NSAI_StanceExclude_Bear"))
+								const auto offence_tendency = get_offence_chance(a_actor, CTarget);
+								const auto defence_tendency = get_defence_chance(a_actor, CTarget);
+								const auto skirmish_tendency = get_skirmish_chance(a_actor, CTarget);
+								const auto neutral_tendency = 0.0f;
+								auto decision = std::max({offence_tendency, defence_tendency, skirmish_tendency, neutral_tendency});
+
+								if (offence_tendency > 0 && decision == offence_tendency)
 								{
-									a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
-									UpdateStanceBuffs(a_actor, "Bear");
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Bear"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 3);
+										UpdateStanceBuffs(a_actor, "Bear");
+									}
 								}
-							}
-							else if (defence_tendency > 0 && decision == defence_tendency)
-							{
-
-								if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
+								else if (defence_tendency > 0 && decision == defence_tendency)
 								{
-									a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
-									UpdateStanceBuffs(a_actor, "Stag");
-								}
-							}
-							else if (skirmish_tendency > 0 && decision == skirmish_tendency)
-							{
 
-								if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Stag"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 2);
+										UpdateStanceBuffs(a_actor, "Stag");
+									}
+								}
+								else if (skirmish_tendency > 0 && decision == skirmish_tendency)
 								{
-									a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
-									UpdateStanceBuffs(a_actor, "Cat");
-								}
-							}
-							else
-							{
-								a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
-								UpdateStanceBuffs(a_actor, "Wolf");
-							}
 
-							a_actor->SetGraphVariableBool("bNSAI_Update", true);
-							GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "NSAI_Stance_Update"));
+									if (!a_actor->HasKeywordString("NSAI_StanceExclude_Cat"))
+									{
+										a_actor->SetGraphVariableInt("iNSAI_Stance", 1);
+										UpdateStanceBuffs(a_actor, "Cat");
+									}
+								}
+								else
+								{
+									a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+									UpdateStanceBuffs(a_actor, "Wolf");
+								}
+
+								a_actor->SetGraphVariableBool("bNSAI_Update", true);
+								GetSingleton()->RegisterforUpdate(a_actor, std::make_tuple(nullptr, std::chrono::steady_clock::now(), 3000ms, "NSAI_Stance_Update"));
+							}
 						}
+					}
+					else
+					{
+						GetSingleton()->Process_Updates(a_actor, std::chrono::steady_clock::now());
 					}
 				}else
 				{
-					GetSingleton()->Process_Updates(a_actor, std::chrono::steady_clock::now());
+
+					if (GetIntVariable(a_actor, "iNSAI_Stance") > 0)
+					{
+						a_actor->SetGraphVariableInt("iNSAI_Stance", 0);
+						UpdateStanceBuffs(a_actor, "Wolf");
+					}
 				}
 			}	
 		}
